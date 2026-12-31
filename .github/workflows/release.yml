@@ -1,0 +1,26 @@
+# Builds the program and publishes it, for every pushed tag such as v1.2
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: ./windows/publish.ps1 -Version $env:GITHUB_REF_NAME.TrimStart('v')
+      - name: Zip
+        run: Compress-Archive Runtime/* HardwareStatsViewer.zip
+      - name: Publish
+        run: gh release create $env:GITHUB_REF_NAME HardwareStatsViewer.zip --title $env:GITHUB_REF_NAME --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
