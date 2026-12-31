@@ -50,7 +50,6 @@ Clicks pass through it, so everything is controlled from its tray icon:
 - **Opacity** and **Background:** how much of the desktop shows through
 - **Hide during full-screen apps**
 - **Start with Windows**
-- **Open log folder:** also shows how much space the log takes
 
 `Ctrl+Alt+T` shows or hides the overlay. Readings are also recorded while it is hidden.
 

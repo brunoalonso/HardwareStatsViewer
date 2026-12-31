@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -14,17 +12,15 @@ sealed class Tray : IDisposable
 
     readonly Overlay overlay;
     readonly Settings settings;
-    readonly Log log;
     readonly History history;
     readonly ToolStripMenuItem engines = new("GPU engines");
     string[] listedEngines = [];
     readonly NotifyIcon icon;
 
-    public Tray(Overlay overlay, Settings settings, Log log, History history)
+    public Tray(Overlay overlay, Settings settings, History history)
     {
         this.overlay = overlay;
         this.settings = settings;
-        this.log = log;
         this.history = history;
 
         var opacity = Choices("Opacity", [("100%", 1), ("80%", 0.8), ("60%", 0.6), ("40%", 0.4)],
@@ -35,13 +31,11 @@ sealed class Tray : IDisposable
         var gpuBar = Toggle("GPU bar", () => settings.GpuBar, on => settings.GpuBar = on);
         var gpuGraph = Toggle("GPU graph", () => settings.GpuGraph, on => settings.GpuGraph = on);
         var menu = new ContextMenuStrip();
-        var logFolder = new ToolStripMenuItem("", null, (_, _) => OpenLogFolder());
         menu.Opening += (_, _) =>
         {
             opacity.Enabled = background.Enabled = !settings.Solid;
             gpuBar.Visible = gpuGraph.Visible = engines.Visible = history.HasGpu;
             ListEngines();
-            logFolder.Text = $"Open log folder ({FormatSize(log.Size)})";
         };
         menu.Items.AddRange([
             new ToolStripMenuItem("Show / hide", null, (_, _) => overlay.ToggleVisible())
@@ -71,7 +65,6 @@ sealed class Tray : IDisposable
             Toggle("Hide during full-screen apps", () => settings.HideOnFullScreen, on => settings.HideOnFullScreen = on),
             Item("Start with Windows", StartsWithWindows, () => StartWithWindows(!StartsWithWindows())),
             new ToolStripSeparator(),
-            logFolder,
             new ToolStripMenuItem("Exit", null, (_, _) => System.Windows.Application.Current.Shutdown()),
         ]);
 
@@ -136,19 +129,6 @@ sealed class Tray : IDisposable
         for (int i = 0; i < settings.GpuEngines.Length; i++)
             engines.DropDownItems[i].Text = $"Line {i + 1}: {(settings.GpuEngines[i] is { Length: > 0 } name ? name : "None")}";
     }
-
-    void OpenLogFolder()
-    {
-        Directory.CreateDirectory(log.Folder);
-        Process.Start(new ProcessStartInfo(log.Folder) { UseShellExecute = true })?.Dispose();
-    }
-
-    static string FormatSize(long bytes) => bytes switch
-    {
-        < 1024 * 1024 => $"{(bytes + 1023) / 1024} KB",
-        < 1024 * 1024 * 1024 => $"{bytes / (1024 * 1024)} MB",
-        _ => $"{bytes / (1024.0 * 1024 * 1024):0.0} GB",
-    };
 
     static bool StartsWithWindows()
     {

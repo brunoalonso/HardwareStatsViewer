@@ -21,18 +21,6 @@ sealed class Log(string folder)
     int waitingLines;
     DateOnly waitingDay;
 
-    public string Folder => folder;
-
-    /// <summary>Size of all log files in bytes.</summary>
-    public long Size
-    {
-        get
-        {
-            var directory = new DirectoryInfo(folder);
-            return directory.Exists ? directory.EnumerateFiles("*.jsonl").Sum(f => f.Length) : 0;
-        }
-    }
-
     string PathOf(DateOnly day) => Path.Combine(folder, day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".jsonl");
 
     static DateOnly DayOf(long time) => DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeSeconds(time).LocalDateTime);

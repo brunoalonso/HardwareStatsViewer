@@ -25,7 +25,7 @@ static class Program
         app.SessionEnding += (_, _) => recorder.Dispose(); // Windows may not wait for a normal exit
         var overlay = new Overlay(settings, recorder, history);
         overlay.Show();
-        using var tray = new Tray(overlay, settings, log, history);
+        using var tray = new Tray(overlay, settings, history);
         app.Run();
     }
 }
