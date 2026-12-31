@@ -39,5 +39,17 @@
     else {
         Start-Process $exe
         Write-Host 'Started the overlay. Its settings are in the tray icon, also to start it with Windows.'
+
+        # Windows hides new tray icons. Show this one, unless it was switched on or off before.
+        # On a first install, Windows adds the entry a moment after the overlay starts.
+        $icons = 'HKCU:\Control Panel\NotifyIconSettings'
+        for ($i = 0; $i -lt 50 -and (Test-Path $icons); $i++) {
+            if ($i) { Start-Sleep -Milliseconds 200 }
+            $entries = Get-ChildItem $icons | Where-Object { $_.GetValue('ExecutablePath') -eq $exe }
+            if ($entries) { break }
+        }
+        foreach ($entry in $entries) {
+            if ($null -eq $entry.GetValue('IsPromoted')) { Set-ItemProperty $entry.PSPath IsPromoted 1 -Type DWord }
+        }
     }
 }

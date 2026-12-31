@@ -19,6 +19,13 @@
     if ((Get-ItemProperty $runKey -ErrorAction SilentlyContinue).$name -eq "`"$exe`"") {
         Remove-ItemProperty $runKey $name
     }
+
+    # Switch the tray icon off in the taskbar settings. The entry itself has to stay, because
+    # Windows would not add it again on a new install.
+    Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue |
+        Where-Object { $_.GetValue('ExecutablePath') -eq $exe } |
+        ForEach-Object { Remove-ItemProperty $_.PSPath IsPromoted -ErrorAction SilentlyContinue }
+
     if (Test-Path $folder) {
         # Windows keeps the program locked for a moment after it closes
         for ($i = 0; $i -lt 50 -and (Test-Path $folder); $i++) {
